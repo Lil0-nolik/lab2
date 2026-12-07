@@ -3,7 +3,6 @@ SELECT den_nedeli
 FROM grafik
 WHERE (vrem_okon_rab::time - vrem_nac_rab::time) > INTERVAL '8 hours';
 
-
 --Выбрать отделы почтовых отделений, которые обслуживают только физических лиц и принимают заказные письма.
 SELECT *
 FROM otdeli
@@ -49,3 +48,11 @@ WHERE vrem_nac_per IS NOT NULL
   AND vrem_okon_per IS NOT NULL
     AND (vrem_okon_per::time - vrem_nac_per::time) < INTERVAL '30 minutes';
 
+--Посчитать количество отделов, обслуживающих только юридических лиц, и отделов, обслуживающих все категории клиентов в каждый из дней недели.
+SELECT g.den_nedeli,
+       COUNT(CASE WHEN o.obs_yur_lic = true AND o.obs_fis_lic = false THEN 1 END) AS tolko_yur_lica,
+       COUNT(CASE WHEN o.obs_fis_lic = true AND o.obs_yur_lic = true THEN 1 END) AS vse_kategorii
+FROM grafik g
+JOIN otdeli o ON g.kod_otdela = o.kod_otdela
+GROUP BY g.den_nedeli
+ORDER BY g.den_nedeli;
