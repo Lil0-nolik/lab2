@@ -1,5 +1,5 @@
 --Выбрать дни недели, в которые почтовые отделения работают больше 8 часов.
-SELECT den_nedeli
+SELECT DISTINCT den_nedeli
 FROM grafik
 WHERE (vrem_okon_rab::time - vrem_nac_rab::time) > INTERVAL '8 hours';
 
@@ -23,8 +23,8 @@ SELECT g.kod_pocht_otd,
        o.fun_otd
 INTO tabli
 FROM grafik g
-JOIN otdeli o ON g.kod_otdela = o.kod_otdela
-WHERE (g.vrem_okon_rab::time - g.vrem_nac_rab::time) > INTERVAL '8 hours';
+JOIN otdeli o ON g.kod_otdela = o.kod_otdela;
+
 
 --Добавить в созданную таблицу отделы, названия которых состоят из нескольких слов.
 INSERT INTO tabli
@@ -35,7 +35,7 @@ SELECT g.kod_pocht_otd, g.den_nedeli, g.vrem_nac_rab, g.vrem_okon_rab, g.vrem_na
 FROM grafik g
 JOIN otdeli o ON g.kod_otdela = o.kod_otdela
 WHERE o.nazvanie LIKE '% %'
-  AND NOT (g.vrem_okon_rab::time - g.vrem_nac_rab::time) > INTERVAL '8 hours';
+
 
 --В созданной таблице для всех отделов, обслуживающих только юридических лиц,включить опцию обслуживания физических лиц.
 UPDATE tabli
@@ -50,7 +50,7 @@ WHERE vrem_nac_per IS NOT NULL
 
 --Посчитать количество отделов, обслуживающих только юридических лиц, и отделов, обслуживающих все категории клиентов в каждый из дней недели.
 SELECT g.den_nedeli,
-       COUNT(CASE WHEN o.obs_yur_lic = true AND o.obs_fis_lic = false THEN 1 END) AS tolko_yur_lica,
+       SUM(CASE WHEN o.obs_yur_lic = true AND o.obs_fis_lic = false THEN 1 else 0 END) AS tolko_yur_lica,
        COUNT(CASE WHEN o.obs_fis_lic = true AND o.obs_yur_lic = true THEN 1 END) AS vse_kategorii
 FROM grafik g
 JOIN otdeli o ON g.kod_otdela = o.kod_otdela
