@@ -27,14 +27,12 @@ JOIN otdeli o ON g.kod_otdela = o.kod_otdela;
 
 
 --Добавить в созданную таблицу отделы, названия которых состоят из нескольких слов.
-INSERT INTO tabli
-       (kod_pocht_otd, den_nedeli, vrem_nac_rab, vrem_okon_rab, vrem_nac_per, vrem_okon_per,
-        kod_otdela, nazvanie, obs_fis_lic, obs_yur_lic, fun_otd)
-SELECT g.kod_pocht_otd, g.den_nedeli, g.vrem_nac_rab, g.vrem_okon_rab, g.vrem_nac_per, g.vrem_okon_per,
-       o.kod_otdela, o.nazvanie, o.obs_fis_lic, o.obs_yur_lic, o.fun_otd
-FROM grafik g
-JOIN otdeli o ON g.kod_otdela = o.kod_otdela
+INSERT INTO tabli (kod_otdela, nazvanie, obs_fis_lic, obs_yur_lic, fun_otd)
+SELECT o.kod_otdela, o.nazvanie, o.obs_fis_lic, o.obs_yur_lic, o.fun_otd
+FROM otdeli o
 WHERE o.nazvanie LIKE '% %'
+  AND o.kod_otdela NOT IN (SELECT kod_otdela FROM tabli);
+
 
 
 --В созданной таблице для всех отделов, обслуживающих только юридических лиц,включить опцию обслуживания физических лиц.
